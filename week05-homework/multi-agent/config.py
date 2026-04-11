@@ -4,7 +4,9 @@ from dotenv import load_dotenv
 load_dotenv()
 
 # 百炼（DashScope）配置
-DASHSCOPE_API_KEY = os.getenv("DASHSCOPE_API_KEY", "")
+DASHSCOPE_API_KEY = os.getenv("DASHSCOPE_API_KEY")
+if not DASHSCOPE_API_KEY:
+    raise ValueError("DASHSCOPE_API_KEY environment variable is required")
 
 # Brave Search MCP配置（可选，需要MCP Server）
 BRAVE_SEARCH_API_KEY = os.getenv("BRAVE_SEARCH_API_KEY", "")
