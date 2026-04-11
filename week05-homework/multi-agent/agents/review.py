@@ -36,7 +36,7 @@ def create_review_agent(max_iterations: int = 3):
             pass_result = True
             review_result_text += "\n[已达到最大审核迭代次数，强制通过]"
 
-        review_result = {"pass": pass_result, "feedback": review_result_text}
+        review_result = {"passed": pass_result, "feedback": review_result_text}
 
         log_entry_end = {
             "timestamp": datetime.now().isoformat(),

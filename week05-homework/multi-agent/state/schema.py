@@ -12,7 +12,7 @@ class ExecutionLogEntry(TypedDict):
 
 class ReviewResult(TypedDict):
     """审核结果"""
-    pass: bool
+    passed: bool
     feedback: str
 
 
