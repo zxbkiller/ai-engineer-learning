@@ -1,0 +1,84 @@
+{
+  "companies": [
+    {
+      "company_id": "c001",
+      "name": "A集团",
+      "registration_number": "911100001000001",
+      "industry": "综合性投资集团",
+      "description": "A集团是一家大型综合性投资集团，成立于2000年，注册资本10亿元。主要从事股权投资、资产管理、金融服务等业务。集团旗下拥有多家子公司，业务遍及全国。"
+    },
+    {
+      "company_id": "c002",
+      "name": "B科技",
+      "registration_number": "911100001000002",
+      "industry": "科技",
+      "description": "B科技是一家专注于人工智能和大数据技术的科技公司，成立于2010年，注册资本2亿元。为企业提供智能化解决方案。"
+    },
+    {
+      "company_id": "c003",
+      "name": "C投资",
+      "registration_number": "911100001000003",
+      "industry": "投资",
+      "description": "C投资是一家专业从事股权投资的公司，重点关注初创企业和成长型企业。"
+    },
+    {
+      "company_id": "c004",
+      "name": "D医疗",
+      "registration_number": "911100001000004",
+      "industry": "医疗健康",
+      "description": "D医疗是一家专注于医疗器械研发和销售的公司，致力于为医疗机构提供优质产品。"
+    },
+    {
+      "company_id": "c005",
+      "name": "E金融",
+      "registration_number": "911100001000005",
+      "industry": "金融",
+      "description": "E金融是一家提供贷款和金融咨询服务的公司，服务中小企业融资需求。"
+    },
+    {
+      "company_id": "c006",
+      "name": "F控股",
+      "registration_number": "911100001000006",
+      "industry": "控股",
+      "description": "F控股是一家投资控股公司，持有多个行业的公司股份。"
+    },
+    {
+      "company_id": "c007",
+      "name": "G贸易",
+      "registration_number": "911100001000007",
+      "industry": "贸易",
+      "description": "G贸易是一家从事进出口贸易的公司，主要经营电子产品和生活用品。"
+    },
+    {
+      "company_id": "c008",
+      "name": "H实业",
+      "registration_number": "911100001000008",
+      "industry": "实业",
+      "description": "H实业是一家从事制造业的公司，拥有多个生产基地。"
+    },
+    {
+      "company_id": "c009",
+      "name": "I物流",
+      "registration_number": "911100001000009",
+      "industry": "物流",
+      "description": "I物流是一家提供仓储和配送服务的物流公司。"
+    },
+    {
+      "company_id": "c010",
+      "name": "J制造",
+      "registration_number": "911100001000010",
+      "industry": "制造",
+      "description": "J制造是一家专注于机械制造的独立公司，不隶属于任何集团。"
+    }
+  ],
+  "relationships": [
+    {"shareholder_id": "c001", "company_id": "c002", "share_percentage": 60, "share_type": "法人"},
+    {"shareholder_id": "c001", "company_id": "c005", "share_percentage": 25, "share_type": "法人"},
+    {"shareholder_id": "c001", "company_id": "c006", "share_percentage": 35, "share_type": "法人"},
+    {"shareholder_id": "c002", "company_id": "c003", "share_percentage": 30, "share_type": "法人"},
+    {"shareholder_id": "c002", "company_id": "c004", "share_percentage": 40, "share_type": "法人"},
+    {"shareholder_id": "c003", "company_id": "c008", "share_percentage": 15, "share_type": "法人"},
+    {"shareholder_id": "c006", "company_id": "c007", "share_percentage": 50, "share_type": "法人"},
+    {"shareholder_id": "c007", "company_id": "c009", "share_percentage": 20, "share_type": "法人"}
+  ]
+}
