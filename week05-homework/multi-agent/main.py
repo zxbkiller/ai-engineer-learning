@@ -1,9 +1,13 @@
 """多代理文章自动编写系统入口"""
 from graph.workflow import create_article_workflow
 from state.schema import AgentState
+from tools.logger import logger
 
 
 def run_article_system(user_request: str) -> dict:
+    # 打印工作流开始
+    logger.print_workflow_start()
+
     initial_state: AgentState = {
         "user_request": user_request,
         "iteration": 0,
@@ -18,6 +22,9 @@ def run_article_system(user_request: str) -> dict:
 
     workflow = create_article_workflow()
     result = workflow.invoke(initial_state)
+
+    # 打印工作流结束
+    logger.print_workflow_end()
 
     return {
         "user_request": user_request,

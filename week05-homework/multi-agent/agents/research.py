@@ -3,6 +3,7 @@ from datetime import datetime
 from langchain_core.tools import tool
 from tools.llm_client import create_dashscope_chat, call_llm
 from tools.search import search_topic
+from tools.logger import logger
 
 
 # 研究Agent的系统提示词
@@ -40,8 +41,14 @@ def create_research_agent():
         """执行研究任务"""
         user_request = state.get("user_request", "")
 
+        # 打印开始日志
+        logger.print_agent_start("Research", {
+            "user_request": user_request
+        })
+
         # 输入验证
         if not user_request or not user_request.strip():
+            logger.print_progress("Research Agent 输入验证失败", "ERROR")
             return {
                 "research_data": {"topics": [], "findings": [], "error": "user_request不能为空"},
                 "execution_log": state.get("execution_log", [])
@@ -83,16 +90,33 @@ def create_research_agent():
         research_data = {"topics": [], "findings": []}
         topics = [t.strip() for t in topics_response.split(",") if t.strip()]
 
+        print(f"\n{'─' * 60}")
+        print(f"【开始搜索 {len(topics)} 个主题】")
+        print(f"{'─' * 60}")
+
         for topic in topics:
+            print(f"\n▶ 搜索主题: {topic}")
             try:
                 search_result = search_topic(topic)
             except Exception as e:
                 search_result = f"搜索失败: {str(e)}"
+                logger.print_progress(f"搜索'{topic}'失败: {str(e)}", "ERROR")
+
             research_data["topics"].append(topic)
             research_data["findings"].append({
                 "topic": topic,
                 "content": search_result
             })
+
+            # 输出搜索结果详情
+            print(f"  └─ 结果长度: {len(search_result) if search_result else 0} 字符")
+            print(f"  └─ 结果内容:")
+            for line in (search_result or "无结果").split('\n'):
+                print(f"     {line}")
+
+        print(f"\n{'─' * 60}")
+        print(f"【搜索完成，开始生成摘要】")
+        print(f"{'─' * 60}")
 
         # 使用LLM整合研究结果
         summary_prompt = f"""请根据以下研究资料，生成一份结构化的研究摘要：
@@ -115,12 +139,30 @@ def create_research_agent():
 
         research_data["summary"] = summary
 
+        # 输出完整摘要信息
+        print(f"\n{'─' * 60}")
+        print(f"【生成的研究摘要 - 共 {len(summary) if summary else 0} 字符】")
+        print(f"{'─' * 60}")
+        if summary:
+            for line in summary.split('\n'):
+                print(f"  {line}")
+        else:
+            print("  (无摘要)")
+
         # 添加完成日志
+        logger.print_agent_end("Research", {
+            "research_data": {
+                "topics": research_data.get("topics", []),
+                "findings_count": len(research_data.get("findings", [])),
+                "summary_length": len(summary) if summary else 0
+            }
+        })
+
         log_entry_end = {
             "timestamp": datetime.now().isoformat(),
             "agent": "Research",
             "action": "complete_research",
-            "details": f"研究完成，找到{len(topics)}个主题"
+            "details": f"研究完成，发现 {len(research_data.get('findings', []))} 个主题"
         }
 
         return {

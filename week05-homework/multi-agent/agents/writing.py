@@ -1,6 +1,7 @@
 """Writing Agent - 撰写代理"""
 from datetime import datetime
 from tools.llm_client import create_dashscope_chat, call_llm
+from tools.logger import logger
 
 
 WRITING_SYSTEM_PROMPT = """你是一个专业的文章撰写助手。你的职责是：
@@ -14,8 +15,16 @@ def create_writing_agent():
     def writing_agent(state: dict) -> dict:
         user_request = state.get("user_request", "")
         research_data = state.get("research_data")
-        review_feedback = state.get("review_result", {}).get("feedback", "")
+        review_feedback = (state.get("review_result") or {}).get("feedback", "")
         iteration = state.get("iteration", 0)
+
+        # 打印开始日志
+        logger.print_agent_start("Writing", {
+            "user_request": user_request,
+            "research_data": "已提供" if research_data else "无",
+            "review_feedback": review_feedback[:100] + "..." if review_feedback and len(review_feedback) > 100 else review_feedback or "无",
+            "iteration": iteration
+        })
 
         log_entry = {
             "timestamp": datetime.now().isoformat(),
@@ -38,6 +47,13 @@ def create_writing_agent():
             draft = call_llm(chat, WRITING_SYSTEM_PROMPT, user_prompt)
         except Exception as e:
             draft = f"生成文章失败: {str(e)}"
+
+        # 打印完成日志
+        logger.print_agent_end("Writing", {
+            "draft": draft,
+            "iteration": iteration + 1,
+            "draft_length": len(draft) if draft else 0
+        })
 
         log_entry_end = {
             "timestamp": datetime.now().isoformat(),

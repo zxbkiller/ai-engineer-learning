@@ -1,9 +1,9 @@
 """搜索工具封装"""
 from typing import List, Dict
-from langchain_community.tools import TavilySearchResults
+from langchain_tavily import TavilySearch
 
 
-def create_search_tool(max_results: int = 5) -> TavilySearchResults:
+def create_search_tool(max_results: int = 5) -> TavilySearch:
     """
     创建搜索工具（使用Tavily作为Brave Search的替代）
 
@@ -15,7 +15,7 @@ def create_search_tool(max_results: int = 5) -> TavilySearchResults:
     """
     if not isinstance(max_results, int) or max_results < 1 or max_results > 10:
         raise ValueError("max_results必须在1-10之间")
-    return TavilySearchResults(max_results=max_results)
+    return TavilySearch(max_results=max_results)
 
 
 def search_topic(query: str, max_results: int = 5) -> str:
@@ -41,6 +41,10 @@ def search_topic(query: str, max_results: int = 5) -> str:
         results = tool.invoke(query)
     except Exception as e:
         return f"搜索出错: {str(e)}"
+
+    # 处理字典格式的响应（Tavily返回格式）
+    if isinstance(results, dict):
+        results = results.get("results", [])
 
     if not results:
         return f"未找到关于'{query}'的相关信息"

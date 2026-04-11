@@ -1,7 +1,7 @@
 """百炼千问（DashScope）LLM客户端"""
 import os
 from typing import Optional
-from langchain_community.chat_models import ChatOpenAI
+from langchain_openai import ChatOpenAI
 from langchain_core.messages import HumanMessage, SystemMessage
 from config import DASHSCOPE_API_KEY
 

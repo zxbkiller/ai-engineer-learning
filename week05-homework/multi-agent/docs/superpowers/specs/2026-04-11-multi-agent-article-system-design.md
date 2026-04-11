@@ -12,7 +12,7 @@
 ## 技术选型
 
 - **LLM**：百炼千问模型（通义千问）
-- **编排框架**：LangGraph
+- **编排框架**：LangGraph(使用预定义LCEL组件)
 - **搜索工具**：Brave Search MCP Server
 - **编程语言**：Python
 

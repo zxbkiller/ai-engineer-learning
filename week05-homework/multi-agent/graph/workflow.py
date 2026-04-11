@@ -9,7 +9,7 @@ from config import MAX_REVIEW_ITERATIONS
 
 
 def should_continue_review(state: AgentState) -> str:
-    review_result = state.get("review_result", {})
+    review_result = state.get("review_result") or {}
     if review_result.get("passed", False):
         return "polishing"
     return "writing"
