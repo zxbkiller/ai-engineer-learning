@@ -1,0 +1,105 @@
+"""Research Agent - 研究代理"""
+from datetime import datetime
+from langchain_core.tools import tool
+from tools.llm_client import create_dashscope_chat, call_llm
+from tools.search import search_topic
+
+
+# 研究Agent的系统提示词
+RESEARCH_SYSTEM_PROMPT = """你是一个专业的研究助手。你的职责是：
+1. 理解用户的写作需求
+2. 通过搜索收集相关信息
+3. 整理和结构化研究资料
+
+你需要：
+- 理解用户想要写什么类型的文章
+- 识别需要搜索的关键主题和信息
+- 将搜索结果整理成结构化的资料"""
+
+# 研究Agent的用户提示词模板
+RESEARCH_USER_PROMPT_TEMPLATE = """用户请求：{user_request}
+
+请完成以下任务：
+1. 理解用户的写作需求
+2. 列出需要搜索的关键主题（用逗号分隔）
+3. 对每个主题进行搜索并整理结果
+
+请以结构化方式输出研究资料。"""
+
+
+def create_research_agent():
+    """
+    创建Research Agent
+
+    Returns:
+        Research Agent函数
+    """
+    chat = create_dashscope_chat(temperature=0.3)
+
+    def research_agent(state: dict) -> dict:
+        """执行研究任务"""
+        user_request = state.get("user_request", "")
+
+        # 添加执行日志
+        log_entry = {
+            "timestamp": datetime.now().isoformat(),
+            "agent": "Research",
+            "action": "start_research",
+            "details": f"开始研究: {user_request}"
+        }
+
+        # 调用LLM理解需求并生成搜索查询
+        search_topics_prompt = f"""根据用户请求'{user_request}'，
+列出需要搜索的关键主题（用逗号分隔，最多5个）。
+只需返回主题列表，不要其他内容。"""
+
+        topics_response = call_llm(
+            chat,
+            "你是一个助手，负责提取搜索关键词。",
+            search_topics_prompt
+        )
+
+        # 对每个主题进行搜索
+        research_data = {"topics": [], "findings": []}
+        topics = [t.strip() for t in topics_response.split(",")]
+
+        for topic in topics:
+            search_result = search_topic(topic)
+            research_data["topics"].append(topic)
+            research_data["findings"].append({
+                "topic": topic,
+                "content": search_result
+            })
+
+        # 使用LLM整合研究结果
+        summary_prompt = f"""请根据以下研究资料，生成一份结构化的研究摘要：
+
+{chr(10).join([f"主题: {f['topic']}\n内容: {f['content']}" for f in research_data['findings']])}
+
+请生成：
+1. 核心发现（3-5点）
+2. 关键数据和引用
+3. 文章结构建议"""
+
+        summary = call_llm(
+            chat,
+            RESEARCH_SYSTEM_PROMPT,
+            summary_prompt
+        )
+
+        research_data["summary"] = summary
+
+        # 添加完成日志
+        log_entry_end = {
+            "timestamp": datetime.now().isoformat(),
+            "agent": "Research",
+            "action": "complete_research",
+            "details": f"研究完成，找到{len(topics)}个主题"
+        }
+
+        return {
+            "research_data": research_data,
+            "execution_log": state.get("execution_log", []) + [log_entry, log_entry_end]
+        }
+
+    return research_agent
