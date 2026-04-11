@@ -40,6 +40,13 @@ def create_research_agent():
         """执行研究任务"""
         user_request = state.get("user_request", "")
 
+        # 输入验证
+        if not user_request or not user_request.strip():
+            return {
+                "research_data": {"topics": [], "findings": [], "error": "user_request不能为空"},
+                "execution_log": state.get("execution_log", [])
+            }
+
         # 添加执行日志
         log_entry = {
             "timestamp": datetime.now().isoformat(),
@@ -53,18 +60,34 @@ def create_research_agent():
 列出需要搜索的关键主题（用逗号分隔，最多5个）。
 只需返回主题列表，不要其他内容。"""
 
-        topics_response = call_llm(
-            chat,
-            "你是一个助手，负责提取搜索关键词。",
-            search_topics_prompt
-        )
+        try:
+            topics_response = call_llm(
+                chat,
+                "你是一个助手，负责提取搜索关键词。",
+                search_topics_prompt
+            )
+        except Exception as e:
+            return {
+                "research_data": {"topics": [], "findings": [], "error": f"调用LLM失败: {str(e)}"},
+                "execution_log": state.get("execution_log", []) + [log_entry]
+            }
+
+        # 处理空响应
+        if not topics_response or not topics_response.strip():
+            return {
+                "research_data": {"topics": [], "findings": [], "error": "未获取到搜索主题"},
+                "execution_log": state.get("execution_log", []) + [log_entry]
+            }
 
         # 对每个主题进行搜索
         research_data = {"topics": [], "findings": []}
-        topics = [t.strip() for t in topics_response.split(",")]
+        topics = [t.strip() for t in topics_response.split(",") if t.strip()]
 
         for topic in topics:
-            search_result = search_topic(topic)
+            try:
+                search_result = search_topic(topic)
+            except Exception as e:
+                search_result = f"搜索失败: {str(e)}"
             research_data["topics"].append(topic)
             research_data["findings"].append({
                 "topic": topic,
@@ -81,11 +104,14 @@ def create_research_agent():
 2. 关键数据和引用
 3. 文章结构建议"""
 
-        summary = call_llm(
-            chat,
-            RESEARCH_SYSTEM_PROMPT,
-            summary_prompt
-        )
+        try:
+            summary = call_llm(
+                chat,
+                RESEARCH_SYSTEM_PROMPT,
+                summary_prompt
+            )
+        except Exception as e:
+            summary = f"生成摘要失败: {str(e)}"
 
         research_data["summary"] = summary
 
