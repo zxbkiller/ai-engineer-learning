@@ -2,3 +2,4 @@
 .claude
 .setting.local.json
 __pycache__\
+.pyc
