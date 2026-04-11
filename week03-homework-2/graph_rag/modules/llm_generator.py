@@ -1,22 +1,20 @@
 from typing import Dict, Any, Optional
-from langchain.schema import HumanMessage, SystemMessage
-from langchain_alibaba import ChatAlibaba
+from openai import OpenAI
 from graph_rag.config import config
 from graph_rag.utils.logger import get_logger
 
 logger = get_logger(__name__)
 
 class LLMGenerator:
-    """LLM 生成模块 - 阿里百炼"""
+    """LLM 生成模块 - 阿里百炼 (OpenAI 兼容接口)"""
 
     def __init__(self, api_key: str = None):
         self.api_key = api_key or config.llm.api_key
-        self.llm = None
+        self.client = None
 
     def initialize(self):
         """初始化 LLM"""
-        self.llm = ChatAlibaba(
-            model=config.llm.model,
+        self.client = OpenAI(
             api_key=self.api_key,
             base_url=config.llm.base_url
         )
@@ -34,21 +32,21 @@ class LLMGenerator:
         Returns:
             生成的回答文本
         """
-        if self.llm is None:
+        if self.client is None:
             self.initialize()
 
         # 构建提示词
         prompt = self._build_prompt(query, fusion_result, reasoning_path)
 
-        # 调用 LLM
-        messages = [
-            SystemMessage(content="你是一个专业的企业股权分析助手，负责解释股权结构和回答相关问题。"),
-            HumanMessage(content=prompt)
-        ]
-
         try:
-            response = self.llm.invoke(messages)
-            return response.content
+            response = self.client.chat.completions.create(
+                model=config.llm.model,
+                messages=[
+                    {"role": "system", "content": "你是一个专业的企业股权分析助手，负责解释股权结构和回答相关问题。"},
+                    {"role": "user", "content": prompt}
+                ]
+            )
+            return response.choices[0].message.content
         except Exception as e:
             logger.error(f"LLM 调用失败: {e}")
             return self._fallback_response(fusion_result, reasoning_path)

@@ -58,8 +58,17 @@ class RAGPipeline:
         # 格式化结果
         retrieved_docs = []
         for result in results:
+            # 获取 node_id，处理不同版本兼容性问题
+            try:
+                node_id = result.node.node_id
+            except AttributeError:
+                try:
+                    node_id = result.node.id_
+                except AttributeError:
+                    node_id = result.node.id
+
             retrieved_docs.append({
-                'company_id': result.node.doc_id,
+                'company_id': node_id,
                 'name': result.node.metadata.get('name', ''),
                 'industry': result.node.metadata.get('industry', ''),
                 'description': result.node.text,
