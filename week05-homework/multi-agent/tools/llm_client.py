@@ -32,6 +32,11 @@ def create_dashscope_chat(
     if temperature < 0 or temperature > 2:
         raise ValueError("temperature必须在0-2范围内")
 
+    if not isinstance(max_tokens, int) or max_tokens <= 0:
+        raise ValueError("max_tokens必须是正整数")
+    if not isinstance(model, str) or not model.strip():
+        raise ValueError("model不能为空")
+
     return ChatOpenAI(
         model=model,
         temperature=temperature,
