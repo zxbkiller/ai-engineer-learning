@@ -125,6 +125,61 @@ class KGPipeline:
 
             return shareholders
 
+    def find_subsidiaries(self, company_name: str, max_hops: int = 3) -> List[Dict[str, Any]]:
+        """查找公司的子公司/被持股公司（多跳查询）"""
+        with self.driver.session() as session:
+            result = session.run(
+                """
+                MATCH path = (s:Company {name: $company_name})-[r:HOLDS*1..%d]->(t:Company)
+                WHERE ALL(rel IN r WHERE rel.share_percentage > 0)
+                RETURN t.name AS subsidiary_name,
+                       t.company_id AS subsidiary_id,
+                       [rel IN r | rel.share_percentage] AS path_percentages,
+                       reduce(pct = 1.0, rel IN r | pct * rel.share_percentage / 100) AS final_percentage
+                ORDER BY final_percentage DESC
+                LIMIT 10
+                """ % max_hops,
+                company_name=company_name
+            )
+
+            subsidiaries = []
+            for record in result:
+                subsidiaries.append({
+                    'subsidiary_name': record['subsidiary_name'],
+                    'subsidiary_id': record['subsidiary_id'],
+                    'path_percentages': record['path_percentages'],
+                    'final_percentage': record['final_percentage'] * 100
+                })
+
+            logger.info(f"找到 {len(subsidiaries)} 个子公司")
+            return subsidiaries
+
+    def get_company_info(self, company_name: str) -> Optional[Dict[str, Any]]:
+        """获取公司基本信息"""
+        with self.driver.session() as session:
+            result = session.run(
+                """
+                MATCH (c:Company {name: $company_name})
+                RETURN c.company_id AS company_id,
+                       c.name AS name,
+                       c.registration_number AS registration_number,
+                       c.industry AS industry,
+                       c.description AS description
+                """,
+                company_name=company_name
+            )
+
+            record = result.single()
+            if record:
+                return {
+                    'company_id': record['company_id'],
+                    'name': record['name'],
+                    'registration_number': record['registration_number'],
+                    'industry': record['industry'],
+                    'description': record['description']
+                }
+            return None
+
     def find_all_companies(self) -> List[str]:
         """获取所有公司名称"""
         with self.driver.session() as session:

@@ -55,18 +55,23 @@ class GraphRAG:
         rag_results = self.rag_pipeline.retrieve_by_company_name(company_name)
 
         logger.info("执行 KG 查询...")
+        # 查询股东（谁持有该公司股份）
         kg_results = self.kg_pipeline.find_shareholders(company_name, max_hops=3)
+        # 查询子公司（该公司持有哪些公司股份）
+        subsidiaries = self.kg_pipeline.find_subsidiaries(company_name, max_hops=3)
+        # 获取公司基本信息
+        company_info = self.kg_pipeline.get_company_info(company_name)
 
         # 3. 联合评分
         logger.info("执行联合评分...")
-        fusion_result = self.fusion_module.fuse(rag_results, kg_results, question)
+        fusion_result = self.fusion_module.fuse(rag_results, kg_results, question, subsidiaries)
 
         # 4. 生成推理路径
         reasoning_path = self.fusion_module.get_reasoning_path(kg_results)
 
         # 5. LLM 生成回答
         logger.info("生成最终回答...")
-        answer = self.llm_generator.generate(question, fusion_result, reasoning_path)
+        answer = self.llm_generator.generate(question, fusion_result, reasoning_path, company_info, subsidiaries)
 
         return answer
 

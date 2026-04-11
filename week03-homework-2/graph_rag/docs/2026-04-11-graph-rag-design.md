@@ -147,7 +147,7 @@ PASSWORD: Qwer1234
 ## 7. CLI 交互设计
 
 ```
-$ python -m graph_rag.main
+$ python -m main
 欢迎使用 GraphRAG 企业股权问答系统
 输入您的问题（或 'quit' 退出）:
 

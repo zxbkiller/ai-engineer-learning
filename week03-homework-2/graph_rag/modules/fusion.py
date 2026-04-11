@@ -10,18 +10,22 @@ class FusionModule:
     def __init__(self, alpha: float = None):
         self.alpha = alpha or config.fusion.alpha
 
-    def fuse(self, rag_results: List[Dict], kg_results: List[Dict], query: str) -> Dict[str, Any]:
+    def fuse(self, rag_results: List[Dict], kg_results: List[Dict], query: str, subsidiaries: List[Dict] = None) -> Dict[str, Any]:
         """
         融合 RAG 和 KG 结果
 
         Args:
             rag_results: RAG 检索结果
-            kg_results: KG 查询结果
+            kg_results: KG 股东查询结果
             query: 用户查询
+            subsidiaries: KG 子公司查询结果
 
         Returns:
             融合后的结果
         """
+        if subsidiaries is None:
+            subsidiaries = []
+
         # 归一化 RAG 分数
         normalized_rag = self._normalize_rag_scores(rag_results)
 
@@ -35,6 +39,7 @@ class FusionModule:
         return {
             'rag_results': rag_results,
             'kg_results': kg_results,
+            'subsidiaries': subsidiaries,
             'fused_results': fused_results,
             'query': query
         }
