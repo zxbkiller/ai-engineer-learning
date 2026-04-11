@@ -13,6 +13,8 @@ def create_search_tool(max_results: int = 5) -> TavilySearchResults:
     Returns:
         搜索工具实例
     """
+    if not isinstance(max_results, int) or max_results < 1 or max_results > 10:
+        raise ValueError("max_results必须在1-10之间")
     return TavilySearchResults(max_results=max_results)
 
 
@@ -27,17 +29,32 @@ def search_topic(query: str, max_results: int = 5) -> str:
     Returns:
         格式化的搜索结果
     """
-    tool = create_search_tool(max_results)
-    results = tool.invoke(query)
+    # 输入验证
+    if not query or not isinstance(query, str) or not query.strip():
+        raise ValueError("query不能为空")
+
+    if not isinstance(max_results, int) or max_results < 1 or max_results > 10:
+        raise ValueError("max_results必须在1-10之间")
+
+    try:
+        tool = create_search_tool(max_results)
+        results = tool.invoke(query)
+    except Exception as e:
+        return f"搜索出错: {str(e)}"
 
     if not results:
         return f"未找到关于'{query}'的相关信息"
 
     formatted = []
     for i, r in enumerate(results, 1):
-        title = r.get("title", "无标题")
-        content = r.get("content", "无内容")
-        url = r.get("url", "")
+        if not isinstance(r, dict):
+            continue
+        title = r.get("title") or "无标题"
+        content = r.get("content") or "无内容"
+        url = r.get("url") or ""
         formatted.append(f"### {i}. {title}\n{content}\n来源: {url}\n")
+
+    if not formatted:
+        return f"未找到关于'{query}'的相关信息"
 
     return "\n".join(formatted)
