@@ -11,8 +11,8 @@
 
 ## 技术选型
 
-- **LLM**：Claude (Anthropic)
-- **编排框架**：LangGraph (使用预定义LCEL组件)
+- **LLM**：百炼千问模型（通义千问）
+- **编排框架**：LangGraph
 - **搜索工具**：Brave Search MCP Server
 - **编程语言**：Python
 
@@ -76,7 +76,7 @@
 **输入**：研究资料 或 审核反馈
 **输出**：文章草稿
 
-**工具**：Claude LLM（生成能力）
+**工具**：百炼千问LLM（生成能力）
 
 ### 3. Review Agent
 
@@ -93,7 +93,7 @@
 - 审核不通过时，将feedback返回给Writing Agent重新修改
 - 设置最大迭代次数防止无限循环
 
-**工具**：Claude LLM（分析能力）
+**工具**：百炼千问LLM（分析能力）
 
 ### 4. Polishing Agent
 
@@ -105,7 +105,7 @@
 **输入**：通过审核的文章
 **输出**：最终润色文章
 
-**工具**：Claude LLM（润色能力）
+**工具**：百炼千问LLM（润色能力）
 
 ## 状态管理
 
