@@ -1,2 +1,4 @@
 *.idea
 .claude
+.setting.local.json
+__pycache__\
