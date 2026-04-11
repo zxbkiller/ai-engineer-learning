@@ -1,0 +1,40 @@
+"""Polishing Agent - 润色代理"""
+from datetime import datetime
+from tools.llm_client import create_dashscope_chat, call_llm
+
+
+POLISHING_SYSTEM_PROMPT = """你是一个专业的文章润色专家。优化语言表达、统一风格、检查语法。"""
+
+def create_polishing_agent():
+    chat = create_dashscope_chat(temperature=0.5, max_tokens=6000)
+
+    def polishing_agent(state: dict) -> dict:
+        draft = state.get("draft", "")
+
+        log_entry = {
+            "timestamp": datetime.now().isoformat(),
+            "agent": "Polishing",
+            "action": "start_polishing",
+            "details": "开始润色"
+        }
+
+        user_prompt = f"请润色以下文章：\n{draft}"
+
+        try:
+            final_article = call_llm(chat, POLISHING_SYSTEM_PROMPT, user_prompt)
+        except Exception as e:
+            final_article = f"润色失败: {str(e)}"
+
+        log_entry_end = {
+            "timestamp": datetime.now().isoformat(),
+            "agent": "Polishing",
+            "action": "complete_polishing",
+            "details": "润色完成"
+        }
+
+        return {
+            "final_article": final_article,
+            "execution_log": state.get("execution_log", []) + [log_entry, log_entry_end]
+        }
+
+    return polishing_agent
