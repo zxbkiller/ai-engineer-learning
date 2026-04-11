@@ -6,6 +6,11 @@ from langchain_core.messages import HumanMessage, SystemMessage
 from config import DASHSCOPE_API_KEY
 
 
+class LLMCallError(Exception):
+    """LLM调用异常"""
+    pass
+
+
 def create_dashscope_chat(
     model: str = "qwen-max",
     temperature: float = 0.7,
@@ -16,9 +21,17 @@ def create_dashscope_chat(
 
     Args:
         model: 模型名称，默认qwen-max
-        temperature: 温度参数
+        temperature: 温度参数，范围0-2
         max_tokens: 最大token数
+
+    Raises:
+        ValueError: temperature超出有效范围
     """
+    if not isinstance(temperature, (int, float)):
+        raise ValueError("temperature必须是数字类型")
+    if temperature < 0 or temperature > 2:
+        raise ValueError("temperature必须在0-2范围内")
+
     return ChatOpenAI(
         model=model,
         temperature=temperature,
@@ -43,10 +56,22 @@ def call_llm(
 
     Returns:
         LLM生成的回复文本
+
+    Raises:
+        LLMCallError: 调用LLM失败或参数无效
     """
+    # 参数验证
+    if system_prompt is None or (isinstance(system_prompt, str) and not system_prompt.strip()):
+        raise LLMCallError("system_prompt不能为空")
+    if user_prompt is None or (isinstance(user_prompt, str) and not user_prompt.strip()):
+        raise LLMCallError("user_prompt不能为空")
+
     messages = [
         SystemMessage(content=system_prompt),
         HumanMessage(content=user_prompt)
     ]
-    response = chat.invoke(messages)
-    return response.content
+    try:
+        response = chat.invoke(messages)
+        return response.content
+    except Exception as e:
+        raise LLMCallError(f"LLM调用失败: {str(e)}") from e
